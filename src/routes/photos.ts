@@ -21,10 +21,10 @@ import type { ApiError } from "../types.js"
 import type { AppDependencies } from "../appDependencies.js"
 import { sendDrawingUploadedEmail } from "../services/emailService.js"
 
-const photoContentTypes = ["image/jpeg", "image/png", "image/webp"]
+export const photoContentTypes = ["image/jpeg", "image/png", "image/webp"]
 
 /** Determines the file extension from the magic bytes, null if not a supported image */
-function detectImageExtension(data: Buffer): string | null {
+export function detectImageExtension(data: Buffer): string | null {
 	if (data.length > 3 && data[0] == 0xff && data[1] == 0xd8 && data[2] == 0xff)
 		return "jpg"
 
@@ -46,7 +46,7 @@ function detectImageExtension(data: Buffer): string | null {
 	return null
 }
 
-function sendError(res: express.Response, error: ApiError) {
+export function sendError(res: express.Response, error: ApiError) {
 	res.status(error.status ?? 500).json({
 		code: error.code,
 		message: error.message

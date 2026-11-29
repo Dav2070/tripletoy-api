@@ -41,6 +41,13 @@ export const drawingMaxCount = 20
 // Price of turning a drawing into a toy in cents
 export const drawingPrice = 4999
 export const drawingMaxBytes = 10 * 1024 * 1024
+// Videos on the playground
+export const videoTitleMaxLength = 100
+export const videoDescriptionMaxLength = 2000
+// Up to 10 hours
+export const videoDurationMax = 10 * 60 * 60
+export const videoMaxBytes = 1024 * 1024 * 1024
+export const videoThumbnailMaxBytes = 5 * 1024 * 1024
 export const uploadsDir = process.env.UPLOADS_DIR || "uploads"
 
 // The id of the Toy table of the app in the dav dashboard

@@ -10,15 +10,15 @@ import { publicUrl, uploadsDir } from "../constants.js"
 
 export const uploadsRoot = path.resolve(uploadsDir)
 
-const spacesRegion = process.env.SPACES_REGION || "fra1"
-const spacesBucket = process.env.SPACES_BUCKET_NAME
+export const spacesRegion = process.env.SPACES_REGION || "fra1"
+export const spacesBucket = process.env.SPACES_BUCKET_NAME
 // All photos are stored under this prefix in the bucket
 const spacesPrefix = "tripletoy/photos"
 
 // The photos are stored in DigitalOcean Spaces if it is configured, otherwise in UPLOADS_DIR.
 // The local directory is only meant for development, the file system of App Platform is lost
 // on every deploy.
-const s3Client =
+export const s3Client =
 	spacesBucket && process.env.SPACES_ACCESS_KEY && process.env.SPACES_SECRET_KEY
 		? new S3Client({
 				endpoint: `https://${spacesRegion}.digitaloceanspaces.com`,
@@ -33,7 +33,7 @@ const s3Client =
 
 if (s3Client == null) {
 	console.warn(
-		`DigitalOcean Spaces is not configured, photos are stored locally in ${uploadsRoot}`
+		`DigitalOcean Spaces is not configured, photos and videos are stored locally in ${uploadsRoot}`
 	)
 }
 

@@ -40,6 +40,12 @@ export const typeDefs = `#graphql
 		): ChatMessageList! @auth
 		"The number of chats with messages the logged in user has not read yet"
 		retrieveMyUnreadChatsCount: Int! @auth
+		"The published videos on the playground, the newest first"
+		listVideos(category: VideoCategory): [Video!]!
+		"A published video, admins also get the drafts"
+		retrieveVideo(uuid: String!): Video
+		"All videos including the drafts, only for admins"
+		listAllVideos: [Video!]! @auth(role: "ADMIN")
 	}
 
 	type Mutation {
@@ -75,6 +81,11 @@ export const typeDefs = `#graphql
 		updateEvent(uuid: String!, input: EventInput!): Event!
 			@auth(role: "ADMIN")
 		deleteEvent(uuid: String!): Boolean! @auth(role: "ADMIN")
+		"Creates a video without a file, the file and the thumbnail are uploaded with PUT /videos/:uuid/file and PUT /videos/:uuid/thumbnail"
+		createVideo(input: VideoInput!): Video! @auth(role: "ADMIN")
+		updateVideo(uuid: String!, input: VideoInput!): Video!
+			@auth(role: "ADMIN")
+		deleteVideo(uuid: String!): Boolean! @auth(role: "ADMIN")
 		createDrawingCheckoutSession(
 			uuid: String!
 			productName: String
@@ -239,6 +250,48 @@ export const typeDefs = `#graphql
 
 	type CheckoutSession {
 		url: String!
+	}
+
+	enum VideoCategory {
+		CRAFTS
+		ANIMALS
+		STORIES
+		LEARNING
+		FUNNY
+	}
+
+	enum VideoStatus {
+		"Only visible for the admins"
+		DRAFT
+		"Visible for everyone on the playground"
+		PUBLISHED
+	}
+
+	input VideoInput {
+		title: String!
+		description: String
+		category: VideoCategory!
+		"A video can only be published after its file was uploaded"
+		status: VideoStatus!
+		"Length in seconds"
+		duration: Int
+	}
+
+	"A video for kids on the playground"
+	type Video {
+		uuid: String!
+		title: String!
+		description: String
+		category: VideoCategory!
+		status: VideoStatus!
+		"Length in seconds"
+		duration: Int
+		"Url of the video file, null until it was uploaded"
+		url: String
+		thumbnailUrl: String
+		publishedAt: String
+		createdAt: String!
+		updatedAt: String!
 	}
 
 	enum DrawingStatus {

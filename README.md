@@ -239,3 +239,27 @@ Events sind Veranstaltungen in der realen Welt für Kinder und liegen in der Tab
 - `listEvents(latitude, longitude, radius)` (ohne Login) liefert die kommenden Events im Umkreis (Standard 50 km, höchstens 500 km), die nächsten zuerst, mit `distance` in km. Events ohne Endzeit gelten ab dem Beginn noch 3 Stunden als bevorstehend. Das Ergebnis hängt vom Standort ab und wird nicht gecacht.
 - Admins sind die Nutzer aus `ADMIN_USER_IDS`. Sie verwalten die Events mit `listAllEvents` (auch vergangene) sowie `createEvent`, `updateEvent` und `deleteEvent`. `Profile.isAdmin` zeigt dem Frontend, ob der Nutzer Admin ist.
 - Die Position eines Events wird beim Speichern über den Geocoder aus Postleitzahl, Stadt und Land bestimmt (ungefähr, wie bei den Spielzeugen). Wird der Ort nicht gefunden, schlägt das Speichern mit `EVENT_LOCATION_NOT_FOUND` fehl.
+
+## Videos
+
+Videos für Kinder auf dem Spielplatz liegen in der Tabelle `Video` (nach dem Update `npx prisma db push` ausführen).
+
+- `listVideos(category)` (ohne Login, gecacht) liefert die veröffentlichten Videos mit Datei, die neuesten zuerst. `retrieveVideo(uuid)` liefert ein veröffentlichtes Video, Admins bekommen auch Entwürfe.
+- Admins (`ADMIN_USER_IDS`) verwalten die Videos mit `listAllVideos` sowie `createVideo`, `updateVideo` und `deleteVideo`. Kategorien: `CRAFTS`, `ANIMALS`, `STORIES`, `LEARNING`, `FUNNY`. Der Status ist `DRAFT` oder `PUBLISHED`, veröffentlicht werden kann ein Video erst, wenn die Datei hochgeladen ist (sonst `VIDEO_FILE_REQUIRED`). Die Länge (`duration` in Sekunden) bestimmt der Browser des Admins.
+- Die Dateien werden über REST hochgeladen, nachdem das Video mit `createVideo` angelegt wurde (mit `Authorization`-Header eines Admins, der Body ist die rohe Datei, eine vorhandene Datei wird ersetzt):
+
+```bash
+# Video (MP4, MOV oder WebM, max. 1 GB), wird direkt in den Speicher gestreamt
+curl -X PUT http://localhost:3005/videos/<uuid>/file \
+	-H "Authorization: <dav access token>" \
+	-H "Content-Type: video/mp4" \
+	--data-binary @video.mp4
+
+# Vorschaubild (JPEG, PNG oder WebP, max. 5 MB)
+curl -X PUT http://localhost:3005/videos/<uuid>/thumbnail \
+	-H "Authorization: <dav access token>" \
+	-H "Content-Type: image/jpeg" \
+	--data-binary @vorschau.jpg
+```
+
+Die Antworten enthalten `uuid` und `url` bzw. `thumbnailUrl`. Videos liegen in DigitalOcean Spaces unter `tripletoy/videos/`, die Vorschaubilder bei den Fotos. Ohne Spaces werden die Videos lokal unter `uploads/videos/` gespeichert und unter `/video-files/` ausgeliefert. Damit große Videos auch über langsame Verbindungen ankommen, darf eine Anfrage bis zu einer Stunde dauern.

@@ -87,6 +87,21 @@ export const apiErrors = {
 		code: "TOO_MANY_PHOTOS",
 		message: "The toy has too many photos",
 		status: 400
+	},
+	videoDoesNotExist: {
+		code: "VIDEO_NOT_EXISTS",
+		message: "Video does not exist",
+		status: 404
+	},
+	videoInvalid: {
+		code: "VIDEO_INVALID",
+		message: "The video must be an MP4, MOV or WebM file",
+		status: 415
+	},
+	videoTooLarge: {
+		code: "VIDEO_TOO_LARGE",
+		message: "The video is too large",
+		status: 413
 	}
 }
 
@@ -107,5 +122,7 @@ export const validationErrors = {
 	eventLocationNotFound: "EVENT_LOCATION_NOT_FOUND",
 	profileDescriptionTooLong: "PROFILE_DESCRIPTION_TOO_LONG",
 	messageTextTooShort: "MESSAGE_TEXT_TOO_SHORT",
-	messageTextTooLong: "MESSAGE_TEXT_TOO_LONG"
+	messageTextTooLong: "MESSAGE_TEXT_TOO_LONG",
+	videoFileRequired: "VIDEO_FILE_REQUIRED",
+	videoDurationInvalid: "VIDEO_DURATION_INVALID"
 }

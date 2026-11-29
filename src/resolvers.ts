@@ -7,11 +7,13 @@ import * as drawingResolvers from "./resolvers/drawing.js"
 import * as eventResolvers from "./resolvers/event.js"
 import * as profileResolvers from "./resolvers/profile.js"
 import * as chatResolvers from "./resolvers/chat.js"
+import * as videoResolvers from "./resolvers/video.js"
 import { chatUserIds, isToyOfNormalUser } from "./services/chatService.js"
 import { retrievePublicUser } from "./services/userService.js"
 import { admins } from "./constants.js"
 import { calculateAge } from "./services/ageService.js"
 import { getPhotoUrl } from "./services/photoStorage.js"
+import { getVideoUrl } from "./services/videoStorage.js"
 
 export const resolvers = {
 	Query: {
@@ -129,7 +131,29 @@ export const resolvers = {
 		listMyChats: chatResolvers.listMyChats,
 		retrieveChat: chatResolvers.retrieveChat,
 		listChatMessages: chatResolvers.listChatMessages,
-		retrieveMyUnreadChatsCount: chatResolvers.retrieveMyUnreadChatsCount
+		retrieveMyUnreadChatsCount: chatResolvers.retrieveMyUnreadChatsCount,
+		listVideos: (parent: any, args: any, context: ResolverContext, info: any) =>
+			cachingResolver(parent, args, context, info, videoResolvers.listVideos),
+		retrieveVideo: (
+			parent: any,
+			args: any,
+			context: ResolverContext,
+			info: any
+		) =>
+			cachingResolver(parent, args, context, info, videoResolvers.retrieveVideo),
+		listAllVideos: videoResolvers.listAllVideos
+	},
+	Video: {
+		url: (video: { fileName: string | null }) =>
+			video.fileName != null ? getVideoUrl(video.fileName) : null,
+		thumbnailUrl: (video: { thumbnailFileName: string | null }) =>
+			video.thumbnailFileName != null
+				? getPhotoUrl(video.thumbnailFileName)
+				: null,
+		publishedAt: (video: { publishedAt: Date | null }) =>
+			video.publishedAt?.toISOString() ?? null,
+		createdAt: (video: { createdAt: Date }) => video.createdAt.toISOString(),
+		updatedAt: (video: { updatedAt: Date }) => video.updatedAt.toISOString()
 	},
 	Chat: {
 		partner: async (
@@ -314,6 +338,9 @@ export const resolvers = {
 		createEvent: eventResolvers.createEvent,
 		updateEvent: eventResolvers.updateEvent,
 		deleteEvent: eventResolvers.deleteEvent,
+		createVideo: videoResolvers.createVideo,
+		updateVideo: videoResolvers.updateVideo,
+		deleteVideo: videoResolvers.deleteVideo,
 		createToy: toyResolvers.createToy,
 		updateToy: toyResolvers.updateToy,
 		updateToyCategory: toyResolvers.updateToyCategory,

@@ -7,6 +7,7 @@ import cors from "cors"
 import { retrieveUserByAccessToken } from "./services/userService.js"
 import { createPhotosRouter } from "./routes/photos.js"
 import { setupDavWebhook } from "./endpoints/davWebhook.js"
+import { setupVideoEndpoints } from "./endpoints/video.js"
 import { invalidateCache } from "./services/cachingService.js"
 import { createSchema } from "./schema.js"
 import type { AppDependencies } from "./appDependencies.js"
@@ -24,6 +25,9 @@ export async function createApp(dependencies: AppDependencies) {
 
 	const app = express()
 	const httpServer = http.createServer(app)
+	// Large videos take longer than the default of 5 minutes to upload on a slow connection.
+	// The headers still have to arrive within headersTimeout.
+	httpServer.requestTimeout = 60 * 60 * 1000
 	const server = new ApolloServer<ResolverContext>({
 		schema: createSchema(),
 		plugins: [
@@ -52,6 +56,7 @@ export async function createApp(dependencies: AppDependencies) {
 
 	app.use(cors<cors.CorsRequest>(), createPhotosRouter(dependencies))
 	setupDavWebhook(app, dependencies)
+	setupVideoEndpoints(app, dependencies)
 
 	app.use(
 		"/",

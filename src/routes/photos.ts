@@ -11,6 +11,7 @@ import {
 } from "../services/photoStorage.js"
 import { apiErrors } from "../errors.js"
 import {
+	admins,
 	drawingMaxBytes,
 	drawingMaxCount,
 	drawingTableId,
@@ -73,7 +74,7 @@ export function createPhotosRouter(dependencies: AppDependencies) {
 		})
 	)
 
-	// Checks that the request comes from the seller of an unsold toy, sends the error otherwise
+	// Checks that the request comes from the seller of an unsold toy or an admin, sends the error otherwise
 	async function getEditableToy(req: express.Request, res: express.Response) {
 		let user
 		try {
@@ -99,7 +100,7 @@ export function createPhotosRouter(dependencies: AppDependencies) {
 			sendError(res, apiErrors.toyDoesNotExist)
 			return null
 		}
-		if (toy.userId != BigInt(user.Id)) {
+		if (toy.userId != BigInt(user.Id) && !admins.includes(user.Id)) {
 			sendError(res, apiErrors.actionNotAllowed)
 			return null
 		}

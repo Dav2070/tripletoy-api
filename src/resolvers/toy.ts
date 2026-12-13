@@ -448,12 +448,15 @@ export async function createToy(
 	})
 }
 
-/** Returns the toy if it belongs to the user and has not been sold yet */
+/** Returns the toy if it belongs to the user or the user is an admin, and has not been sold yet */
 async function getEditableToy(uuid: string, context: ResolverContext) {
 	const toy = await context.prisma.toy.findFirst({ where: { uuid } })
 
 	if (toy == null) throwApiError(apiErrors.toyDoesNotExist)
-	if (toy.userId != BigInt(context.user.Id))
+	if (
+		toy.userId != BigInt(context.user.Id) &&
+		!admins.includes(context.user.Id)
+	)
 		throwApiError(apiErrors.actionNotAllowed)
 	if (toy.soldAt != null) throwApiError(apiErrors.toyAlreadySold)
 

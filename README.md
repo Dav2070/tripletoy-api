@@ -184,6 +184,8 @@ curl -X POST http://localhost:3005/toys/<uuid>/photos \
 
 Ein Foto entfernst du mit `DELETE /toys/<uuid>/photos/<foto-uuid>` (ebenfalls mit `Authorization`-Header). Die Antwort des Uploads enthält `uuid` und `url` (z.B. `/photos/<datei>.jpg`). Über GraphQL sind die Fotos als `photos { uuid url }` am `Toy` abrufbar.
 
+Die Reihenfolge der Fotos änderst du mit `PUT /toys/<uuid>/photos/order` und dem Body `{ "photos": ["<foto-uuid>", …] }` (JSON, mit `Authorization`-Header). Die Liste muss jedes Foto des Spielzeugs genau einmal enthalten, sonst kommt `PHOTO_ORDER_INVALID`. Das erste Foto ist das Titelbild in den Listen und im Checkout, neue Fotos kommen ans Ende. Nach dem Update `npx prisma db push` ausführen (Spalte `position` in `ToyPhoto`).
+
 ## Zeichnungen
 
 Angemeldete Nutzer können Kinderzeichnungen hochladen, aus denen ein echtes Spielzeug entsteht (max. 20 Stück, je max. 10 MB, JPEG/PNG/WebP). Der Upload funktioniert wie bei den Fotos, nur an `POST /drawings` (mit `Authorization`-Header und dem rohen Bild als Body). Die Antwort enthält `uuid`, `url`, `status`, `createdAt` und `updatedAt`.

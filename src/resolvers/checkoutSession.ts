@@ -1,7 +1,7 @@
 import { CheckoutSessionsController, TableObjectPriceType } from "dav-js"
 import { throwApiError } from "../utils.js"
 import { apiErrors } from "../errors.js"
-import { drawingPrice } from "../constants.js"
+import { drawingPrice, toyPhotoOrder } from "../constants.js"
 import { getAbsolutePhotoUrl } from "../services/photoStorage.js"
 import { ResolverContext } from "../types.js"
 import { isToyOfNormalUser } from "../services/chatService.js"
@@ -14,7 +14,7 @@ export async function createToyCheckoutSession(
 ): Promise<{ url: string }> {
 	const toy = await context.prisma.toy.findFirst({
 		where: { uuid: args.uuid },
-		include: { photos: { orderBy: { id: "asc" }, take: 1 } }
+		include: { photos: { orderBy: toyPhotoOrder, take: 1 } }
 	})
 
 	if (toy == null) throwApiError(apiErrors.toyDoesNotExist)

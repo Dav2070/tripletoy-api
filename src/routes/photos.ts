@@ -47,6 +47,23 @@ export function detectImageExtension(data: Buffer): string | null {
 	return null
 }
 
+/**
+ * Checks that the new order contains every photo of the toy exactly once.
+ * Returns the uuids in the new order, null if the order is invalid.
+ */
+export function validatePhotoOrder(
+	photoUuids: string[],
+	order: unknown
+): string[] | null {
+	if (!Array.isArray(order) || order.length != photoUuids.length) return null
+	if (!order.every(uuid => typeof uuid == "string")) return null
+
+	const remaining = new Set(photoUuids)
+	for (const uuid of order) if (!remaining.delete(uuid)) return null
+
+	return order
+}
+
 export function sendError(res: express.Response, error: ApiError) {
 	res.status(error.status ?? 500).json({
 		code: error.code,
@@ -127,10 +144,12 @@ export function createPhotosRouter(dependencies: AppDependencies) {
 				const extension = detectImageExtension(data)
 				if (extension == null) return sendError(res, apiErrors.photoInvalid)
 
-				const count = await dependencies.prisma.toyPhoto.count({
-					where: { toyId: toy.id }
+				const stats = await dependencies.prisma.toyPhoto.aggregate({
+					where: { toyId: toy.id },
+					_count: true,
+					_max: { position: true }
 				})
-				if (count >= toyPhotoMaxCount)
+				if (stats._count >= toyPhotoMaxCount)
 					return sendError(res, apiErrors.tooManyPhotos)
 
 				const fileName = `${randomUUID()}.${extension}`
@@ -139,7 +158,12 @@ export function createPhotosRouter(dependencies: AppDependencies) {
 				let photo
 				try {
 					photo = await dependencies.prisma.toyPhoto.create({
-						data: { toyId: toy.id, fileName }
+						// New photos are added at the end
+						data: {
+							toyId: toy.id,
+							fileName,
+							position: (stats._max.position ?? -1) + 1
+						}
 					})
 				} catch (error) {
 					await deletePhotoFiles([fileName])
@@ -262,6 +286,43 @@ export function createPhotosRouter(dependencies: AppDependencies) {
 			sendError(res, apiErrors.unexpectedError)
 		}
 	})
+
+	// Changes the order of the photos of a toy, the body is { photos: [photoUuid, ...] }
+	// with every photo of the toy exactly once. The first photo is the cover in the lists.
+	router.put(
+		"/toys/:uuid/photos/order",
+		express.json({ limit: "10kb" }),
+		async (req, res) => {
+			try {
+				const toy = await getEditableToy(req, res)
+				if (toy == null) return
+
+				const photos = await dependencies.prisma.toyPhoto.findMany({
+					where: { toyId: toy.id }
+				})
+				const order = validatePhotoOrder(
+					photos.map(p => p.uuid),
+					req.body?.photos
+				)
+				if (order == null) return sendError(res, apiErrors.photoOrderInvalid)
+
+				await dependencies.prisma.$transaction(
+					order.map((uuid, position) =>
+						dependencies.prisma.toyPhoto.update({
+							where: { uuid },
+							data: { position }
+						})
+					)
+				)
+
+				await invalidateCache(dependencies.redis)
+				res.sendStatus(204)
+			} catch (error) {
+				console.error(error)
+				sendError(res, apiErrors.unexpectedError)
+			}
+		}
+	)
 
 	// Too large bodies are rejected by express.raw before the handler above runs
 	router.use(

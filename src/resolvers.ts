@@ -10,7 +10,7 @@ import * as chatResolvers from "./resolvers/chat.js"
 import * as videoResolvers from "./resolvers/video.js"
 import { chatUserIds, isToyOfNormalUser } from "./services/chatService.js"
 import { retrievePublicUser } from "./services/userService.js"
-import { admins } from "./constants.js"
+import { admins, toyPhotoOrder } from "./constants.js"
 import { calculateAge } from "./services/ageService.js"
 import { getPhotoUrl } from "./services/photoStorage.js"
 import { getVideoUrl } from "./services/videoStorage.js"
@@ -184,7 +184,7 @@ export const resolvers = {
 						{ userId: chat.user2Id, order: { buyerId: chat.user1Id } }
 					]
 				},
-				include: { photos: { orderBy: { id: "asc" } } },
+				include: { photos: { orderBy: toyPhotoOrder } },
 				orderBy: { soldAt: "desc" }
 			}),
 		lastMessage: (

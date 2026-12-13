@@ -23,6 +23,7 @@ import {
 	coinsPerSale,
 	coinsPerDrawing,
 	toyLocationsMax,
+	toyPhotoOrder,
 	admins
 } from "../constants.js"
 import { ResolverContext, QueryResult, List } from "../types.js"
@@ -34,7 +35,7 @@ const drawingToysMax = 50
 
 const toyCategories = Object.values(ToyCategory) as string[]
 
-const toyInclude = { photos: { orderBy: { id: "asc" } } } as const
+const toyInclude = { photos: { orderBy: toyPhotoOrder } } as const
 
 export async function retrieveToy(
 	parent: any,
@@ -295,7 +296,7 @@ export async function listToyLocations(
 		},
 		orderBy: { id: "desc" },
 		take: toyLocationsMax,
-		include: { photos: { orderBy: { id: "asc" }, take: 1 } }
+		include: { photos: { orderBy: toyPhotoOrder, take: 1 } }
 	})
 
 	const profiles = await context.prisma.userProfile.findMany({

@@ -99,6 +99,8 @@ model ToyPhoto {
   toyId     BigInt
   toy       Toy      @relation(fields: [toyId], references: [id], onDelete: Cascade)
   fileName  String   @db.VarChar
+  // The photos are shown in ascending order, the first one is the cover in the lists
+  position  Int      @default(0)
   createdAt DateTime @default(now())
 
   @@index([toyId])

@@ -1,3 +1,4 @@
+import type { Prisma } from "./generated/prisma/client.js"
 export const toyTitleMaxLength = 100
 export const toyDescriptionMaxLength = 5000
 export const profileAgeMax = 120
@@ -19,6 +20,11 @@ export const coinsPerDrawing = 100
 export const toyLocationsMax = 500
 export const toyPhotoMaxCount = 10
 export const toyPhotoMaxBytes = 10 * 1024 * 1024
+// The order of the photos of a toy, the id decides for photos uploaded before the position existed
+export const toyPhotoOrder: Prisma.ToyPhotoOrderByWithRelationInput[] = [
+	{ position: "asc" },
+	{ id: "asc" }
+]
 // The dav user ids of the admins as comma-separated list, e.g. "12,34". The admins manage
 // the events and decide which category a toy belongs to.
 export const admins: number[] = (process.env.ADMIN_USER_IDS ?? "")

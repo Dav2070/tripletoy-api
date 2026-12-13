@@ -83,6 +83,11 @@ export const apiErrors = {
 		message: "Chat does not exist",
 		status: 404
 	},
+	photoOrderInvalid: {
+		code: "PHOTO_ORDER_INVALID",
+		message: "The order must contain every photo of the toy exactly once",
+		status: 400
+	},
 	tooManyPhotos: {
 		code: "TOO_MANY_PHOTOS",
 		message: "The toy has too many photos",

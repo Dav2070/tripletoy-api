@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto"
 import { Auth, OrdersController, OrderResource } from "dav-js"
 import type { Drawing } from "../generated/prisma/client.js"
 import { invalidateCache } from "../services/cachingService.js"
+import { toyPhotoOrder } from "../constants.js"
 import type { AppDependencies } from "../appDependencies.js"
 import {
 	sendDrawingOrderEmail,
@@ -221,7 +222,7 @@ async function davWebhook(
 	const [photos, sellerProfile] = await Promise.all([
 		prisma.toyPhoto.findMany({
 			where: { toyId: toy.id },
-			orderBy: { id: "asc" }
+			orderBy: toyPhotoOrder
 		}),
 		prisma.userProfile.findUnique({ where: { userId: toy.userId } })
 	])
